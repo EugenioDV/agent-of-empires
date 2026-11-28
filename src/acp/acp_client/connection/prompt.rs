@@ -30,6 +30,7 @@ use crate::acp::acp_client::rate_limit::{
 };
 use crate::acp::acp_client::reset::ResetSessionOutcome;
 use crate::acp::acp_client::steer::{first_text_block, SteerOutcome, SteerRequest};
+use crate::acp::acp_client::turns::CancelOutcome;
 use crate::acp::acp_client::watchdog::{
     silent_orphan_check_interval, silent_orphan_fast_grace, silent_orphan_grace,
     terminal_stop_reason, SilentOrphanWatchdog, SilentOrphanWatchdogConfig,
@@ -215,6 +216,7 @@ impl Session {
             .expect("agent turn text mutex poisoned")
             .disqualify();
         *shared.cancel_deadline.lock().unwrap() = None;
+        shared.start_turn().await;
         info!(target: "acp.protocol", "sending prompt ({} content blocks)", blocks.len());
         // Bump the epoch before sending so envelopes from a handler parked on
         // the previous prompt are discarded.
@@ -507,7 +509,11 @@ impl Session {
             }) => {
                 let _ = respond_to.send(self.cancel_child(session_id).await);
             }
-            Some(ClientCmd::Cancel) => {
+            Some(ClientCmd::Cancel { expect, respond_to }) => {
+                if let Some(outcome) = self.shared.turns.begin_cancel(expect).refusal() {
+                    let _ = respond_to.send(outcome);
+                    return Ok(Flow::Continue);
+                }
                 info!(target: "acp.protocol", "sending session/cancel during in-flight prompt");
                 // Only the first cancel arms escalation and tells the UI. Arm it
                 // before the send, so a control loss during it keeps the deadline.
@@ -515,6 +521,7 @@ impl Session {
                     turn.start_cancel_grace(self.request_cancel().await);
                 }
                 self.send_cancel().await?;
+                let _ = respond_to.send(CancelOutcome::Requested);
             }
             Some(ClientCmd::ForceStop) => {
                 warn!(
@@ -811,7 +818,7 @@ impl Session {
         if shared.subagent_activity_at.load(Ordering::Relaxed) >= terminal_at
             || shared.subagent_working(now_ms())
         {
-            shared.arm_for_subagent_activity();
+            shared.arm_for_subagent_activity().await;
         }
         // Missing after a Stopped, this line signals a stranded prompt (#3190).
         info!(
