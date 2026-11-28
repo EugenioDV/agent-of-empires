@@ -164,7 +164,8 @@ impl<S: BroadcastSink> Supervisor<S> {
     }
 
     /// Cancel the current turn, or only the turn `expect` names. An
-    /// already-exited agent has no turn left, so the cancel is `Stale`.
+    /// already-exited agent has no turn left: `Stale` for a named turn, a
+    /// no-op success for an unconditional cancel.
     pub async fn cancel_prompt(
         &self,
         session_id: &str,
@@ -174,7 +175,8 @@ impl<S: BroadcastSink> Supervisor<S> {
         let client = self.ready_client(session_id).await?;
         match client.cancel_prompt(expect).await {
             Ok(outcome) => Ok(outcome),
-            Err(AcpError::AgentExited) => Ok(CancelOutcome::Stale),
+            Err(AcpError::AgentExited) if expect.is_some() => Ok(CancelOutcome::Stale),
+            Err(AcpError::AgentExited) => Ok(CancelOutcome::Requested),
             Err(e) => Err(SupervisorError::Acp(e)),
         }
     }
@@ -420,8 +422,22 @@ mod tests {
         .await;
 
         assert!(
-            sup.cancel_prompt("s-3401", None).await.is_ok(),
-            "the turn a cancel would have ended is already over"
+            matches!(
+                sup.cancel_prompt("s-3401", None).await,
+                Ok(CancelOutcome::Requested)
+            ),
+            "an unconditional cancel never reports a stale target"
+        );
+        let named = TurnIdentity {
+            generation: 1,
+            ordinal: 1,
+        };
+        assert!(
+            matches!(
+                sup.cancel_prompt("s-3401", Some(named)).await,
+                Ok(CancelOutcome::Stale)
+            ),
+            "the turn a named cancel would have ended is already over"
         );
         assert!(
             matches!(
