@@ -79,6 +79,7 @@ mod v067_retire_restart_wake;
 mod v068_shared_sidebar_view;
 mod v069_shared_custom_order;
 mod v070_favorite_to_pin;
+mod v071_default_instructions_sent;
 
 /// Fixtures shared by migrations that rewrite agent hook files.
 #[cfg(test)]
@@ -119,7 +120,7 @@ use anyhow::{Context, Result};
 use std::fs;
 use tracing::{debug, info};
 
-const CURRENT_VERSION: u32 = 70;
+const CURRENT_VERSION: u32 = 71;
 const VERSION_FILE: &str = ".schema_version";
 
 /// Version, log name, and the one-time transformation to run.
@@ -352,6 +353,11 @@ const MIGRATIONS: &[Migration] = &[
     (68, "shared_sidebar_view", v068_shared_sidebar_view::run),
     (69, "shared_custom_order", v069_shared_custom_order::run),
     (70, "favorite_to_pin", v070_favorite_to_pin::run),
+    (
+        71,
+        "default_instructions_sent",
+        v071_default_instructions_sent::run,
+    ),
 ];
 
 /// The data-schema version this build targets, i.e. the version every install
@@ -1002,6 +1008,8 @@ mod tests {
             let mut row = crate::session::Instance::new("old", "/tmp/repo");
             row.view = crate::session::View::Terminal;
             row.terminal_scopes = None;
+            // Already marked, so the newest migration leaves the row's bytes alone.
+            row.default_instructions_sent = true;
             store.update(|rows, _| {
                 rows.push(row.clone());
                 Ok(())
