@@ -459,6 +459,8 @@ pub enum TerminalSwitchReason {
     /// With `blocked`: the command's native session selector and AoE's own conversation
     /// would both reach the launch, which refuses them together.
     CommandSelectorConflict,
+    /// Refusal only: a sandboxed Session's container did not start, so the switch never began.
+    SandboxStartFailed,
 }
 
 impl TerminalSwitchReason {
@@ -476,6 +478,7 @@ impl TerminalSwitchReason {
         Self::NotStructured,
         Self::CommandSelectsConversation,
         Self::CommandSelectorConflict,
+        Self::SandboxStartFailed,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -493,6 +496,7 @@ impl TerminalSwitchReason {
             Self::NotStructured => "not_structured",
             Self::CommandSelectsConversation => "command_selects_conversation",
             Self::CommandSelectorConflict => "command_selector_conflict",
+            Self::SandboxStartFailed => "sandbox_start_failed",
         }
     }
 }
@@ -728,6 +732,7 @@ mod tests {
                     ("command_selects_conversation", StatusCode::CONFLICT)
                 }
                 CommandSelectorConflict => ("command_selector_conflict", StatusCode::CONFLICT),
+                SandboxStartFailed => ("sandbox_start_failed", StatusCode::CONFLICT),
             };
             assert_eq!(reason.as_str(), wire);
             let code = ApiErrorCode::TerminalSwitchRefused(reason);
