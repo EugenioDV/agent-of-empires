@@ -112,7 +112,7 @@ jobs:
           npm ci
           npm run build
       - uses: $/.github/actions/rust-toolchain
-      - uses: taiki-e/install-action@v2.88.0
+      - uses: taiki-e/install-action@v2.90.8
         with:
           tool: cargo-nextest
       - name: Install tmux
