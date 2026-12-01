@@ -467,7 +467,7 @@ pub enum TerminalSwitchReason {
 }
 
 impl TerminalSwitchReason {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::AgentNotResumable,
         Self::NoConversationYet,
         Self::EarlierConversation,
