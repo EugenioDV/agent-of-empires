@@ -479,6 +479,18 @@ impl AcpClient {
         Self::fake(session_id, Some(cmd_tx)).0
     }
 
+    /// Every named cancel fails its runner write.
+    #[cfg(test)]
+    pub fn fake_for_test_cancel_write_fails(
+        session_id: AcpSessionId,
+    ) -> (Self, mpsc::Sender<Event>) {
+        Self::fake_with_consumer(session_id, |cmd| {
+            if let ClientCmd::Cancel { respond_to, .. } = cmd {
+                let _ = respond_to.send(Err(AcpError::NotRunning));
+            }
+        })
+    }
+
     /// Flags whether `session/delete` was issued, answering it immediately
     /// (#1710).
     #[cfg(test)]
@@ -512,7 +524,7 @@ impl AcpClient {
             let name = match cmd {
                 ClientCmd::Prompt(_) => "prompt",
                 ClientCmd::Cancel { respond_to, .. } => {
-                    let _ = respond_to.send(CancelOutcome::Requested);
+                    let _ = respond_to.send(Ok(CancelOutcome::Requested));
                     "cancel"
                 }
                 ClientCmd::CancelChild { .. } => "cancel_child",
@@ -981,7 +993,7 @@ impl AcpClient {
         if expect.is_none() {
             return Ok(CancelOutcome::Requested);
         }
-        outcome.await.map_err(|_| AcpError::AgentExited)
+        outcome.await.map_err(|_| AcpError::AgentExited)?
     }
 
     /// The live turn of this worker, for conditional stops.
