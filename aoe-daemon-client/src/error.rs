@@ -461,10 +461,13 @@ pub enum TerminalSwitchReason {
     CommandSelectorConflict,
     /// Refusal only: a sandboxed Session's container did not start, so the switch never began.
     SandboxStartFailed,
+    /// With `blocked`: the Session stores a conversation that Terminal view would resume,
+    /// but its launch cannot attest it and refuses to replace it.
+    ResumeUnverifiable,
 }
 
 impl TerminalSwitchReason {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::AgentNotResumable,
         Self::NoConversationYet,
         Self::EarlierConversation,
@@ -479,6 +482,7 @@ impl TerminalSwitchReason {
         Self::CommandSelectsConversation,
         Self::CommandSelectorConflict,
         Self::SandboxStartFailed,
+        Self::ResumeUnverifiable,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -497,6 +501,7 @@ impl TerminalSwitchReason {
             Self::CommandSelectsConversation => "command_selects_conversation",
             Self::CommandSelectorConflict => "command_selector_conflict",
             Self::SandboxStartFailed => "sandbox_start_failed",
+            Self::ResumeUnverifiable => "resume_unverifiable",
         }
     }
 }
@@ -733,6 +738,7 @@ mod tests {
                 }
                 CommandSelectorConflict => ("command_selector_conflict", StatusCode::CONFLICT),
                 SandboxStartFailed => ("sandbox_start_failed", StatusCode::CONFLICT),
+                ResumeUnverifiable => ("resume_unverifiable", StatusCode::CONFLICT),
             };
             assert_eq!(reason.as_str(), wire);
             let code = ApiErrorCode::TerminalSwitchRefused(reason);
