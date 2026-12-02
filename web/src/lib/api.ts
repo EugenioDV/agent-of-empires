@@ -2118,7 +2118,9 @@ export type TerminalSwitchReason =
   | "plan_changed"
   | "not_structured"
   | "command_selects_conversation"
-  | "command_selector_conflict";
+  | "command_selector_conflict"
+  | "sandbox_start_failed"
+  | "resume_unverifiable";
 
 /** `GET /acp/terminal-check` response. */
 export interface TerminalCheck {
