@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test as base, expect, type Page, type TestInfo } from "@playwright/test";
 import { spawnAoeServe, type ServeHandle, type SpawnOptions } from "./aoeServe";
 import { attachServeDiagnostics } from "./acp";
+import { collectPageErrors } from "./pageErrors";
 import { startCoverage, stopAndWriteCoverage } from "./coverageCapture";
 
 export type ServeOptions = Omit<SpawnOptions, "workerIndex" | "parallelIndex">;
@@ -154,8 +155,7 @@ export const test = base.extend<LiveFixtures>({
   serveReadOnly: async ({ spawnServe }, use) => use(await spawnServe({ readOnly: true })),
   serveAcp: async ({ spawnServe }, use) => use(await spawnServe({ acp: true })),
   page: async ({ page }, use, testInfo) => {
-    const pageErrors: string[] = [];
-    page.on("pageerror", (error) => pageErrors.push(error.stack ?? error.message));
+    const pageErrors = collectPageErrors(page);
     const started = await startCoverage(page);
     await use(page);
     await stopAndWriteCoverage(page, testInfo.titlePath.join(" > "), started);
