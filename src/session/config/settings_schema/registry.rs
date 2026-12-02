@@ -316,6 +316,7 @@ mod tests {
                 "web.auto_open_diff_pane",
                 "web.auto_open_plugin_panes",
                 "web.auto_open_terminal_pane",
+                "web.mobile_key_bar",
             ]
         );
         assert!(paths_where(|d| d.web_only && d.tui_only).is_empty());

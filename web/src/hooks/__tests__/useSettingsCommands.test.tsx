@@ -47,6 +47,7 @@ const SCHEMA: SettingsFieldDescriptor[] = [
   field("session", "secret", { kind: "toggle" }, { policy: "local_only", reason: "x" }),
   field("telemetry", "enabled", { kind: "toggle" }, { policy: "allow" }, false),
   field("web", "auto_open_diff_pane", { kind: "toggle" }, { policy: "allow" }, false),
+  field("web", "mobile_key_bar", { kind: "select", options: [] }, { policy: "allow" }),
 ];
 
 beforeEach(() => {
@@ -65,7 +66,7 @@ async function render(overrides: Partial<Parameters<typeof useSettingsCommands>[
   const hook = renderHook((args: Parameters<typeof useSettingsCommands>[0]) => useSettingsCommands(args), {
     initialProps: { open: true, readOnly: false, onOpenSettingsTab, ...overrides },
   });
-  await waitFor(() => expect(hook.result.current.length).toBe(6));
+  await waitFor(() => expect(hook.result.current.length).toBe(7));
   const action = (id: string) => hook.result.current.find((a) => a.id === id);
   await waitFor(() =>
     expect(action("setting:worktree.auto_cleanup")?.subtitle).toBe(
@@ -149,6 +150,8 @@ describe("useSettingsCommands", () => {
     const { onOpenSettingsTab, action } = await render();
     action("setting:acp.replay")?.perform();
     expect(onOpenSettingsTab).toHaveBeenCalledWith("structured-view");
+    action("setting:web.mobile_key_bar")?.perform();
+    expect(onOpenSettingsTab).toHaveBeenCalledWith("terminal");
     action("setting:security.danger")?.perform();
     expect(onOpenSettingsTab).toHaveBeenCalledWith("security");
     action("setting:telemetry.enabled")?.perform();

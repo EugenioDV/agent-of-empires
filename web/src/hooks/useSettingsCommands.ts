@@ -3,6 +3,7 @@ import { fetchProfiles, fetchSettings, getSettingsSchema, updateSettings } from 
 import { reportError, reportInfo } from "../lib/toastBus";
 import type { CommandAction } from "../components/command-palette/types";
 import { PANEL_SETTING_FIELDS } from "../lib/panelDefaults";
+import { TERMINAL_SETTING_FIELDS } from "../lib/mobileKeyBar";
 import type { SettingsFieldDescriptor } from "../lib/types";
 
 interface Args {
@@ -12,8 +13,10 @@ interface Args {
 }
 
 function tabFor({ section, field }: SettingsFieldDescriptor): string {
-  if (section === "web")
-    return (PANEL_SETTING_FIELDS as readonly string[]).includes(field) ? "panels" : "notifications";
+  if (section === "web") {
+    if ((PANEL_SETTING_FIELDS as readonly string[]).includes(field)) return "panels";
+    return (TERMINAL_SETTING_FIELDS as readonly string[]).includes(field) ? "terminal" : "notifications";
+  }
   if (section === "acp") return "structured-view";
   return section;
 }

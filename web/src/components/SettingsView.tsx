@@ -30,6 +30,7 @@ import { SelectField } from "./settings/FormFields";
 import { DiffSettings } from "./settings/DiffSettings";
 import { PanelsSettings } from "./settings/PanelsSettings";
 import { PANEL_SETTING_FIELDS } from "../lib/panelDefaults";
+import { TERMINAL_SETTING_FIELDS } from "../lib/mobileKeyBar";
 import { TelemetrySettings } from "./settings/TelemetrySettings";
 import { CityHallSettings } from "./settings/CityHallSettings";
 import { PluginsSettings } from "./settings/PluginsSettings";
@@ -56,6 +57,8 @@ import { safeGetItem, safeSetItem } from "../lib/safeStorage";
 import { tabOf, type SettingsSearchHit } from "./settings/settingsSearchIndex";
 import { groupSidebar, type SidebarItem, type SidebarTab } from "./settings/settingsSidebar";
 import { revealSettingsAnchor } from "./settings/settingsSearchRows";
+
+const NOTIFICATIONS_HIDDEN_FIELDS = [...PANEL_SETTING_FIELDS, ...TERMINAL_SETTING_FIELDS];
 
 export type TabId =
   | "profiles"
@@ -900,7 +903,7 @@ export function SettingsView({
                     focusRequest={focusRequest}
                     values={web}
                     onSaveField={sendSave}
-                    hideFields={PANEL_SETTING_FIELDS}
+                    hideFields={NOTIFICATIONS_HIDDEN_FIELDS}
                   />
                 ))}
             </div>
@@ -908,7 +911,30 @@ export function SettingsView({
         );
 
       case "terminal":
-        return <TerminalSettings />;
+        return (
+          <div className="space-y-6">
+            <TerminalSettings />
+            <div className="space-y-4">
+              <div>
+                <h3 className={CAPTION}>Every browser</h3>
+                <p className="px-1 -mt-1 text-[13px] text-text-dim">
+                  Saved by AoE, so each browser you use shows the same.
+                </p>
+              </div>
+              {schemaGuard() ??
+                (settings && (
+                  <SchemaSection
+                    section="web"
+                    schema={schema}
+                    focusRequest={focusRequest}
+                    values={web}
+                    onSaveField={sendSave}
+                    onlyFields={TERMINAL_SETTING_FIELDS}
+                  />
+                ))}
+            </div>
+          </div>
+        );
       case "security":
         return <SecuritySettings />;
       case "devices":

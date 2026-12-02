@@ -36,8 +36,6 @@ export interface WebSettings {
   sidebarCompact: boolean;
   /** Ordered key row above the soft keyboard in the live terminal. */
   mobileToolbarKeys: ToolbarKeyId[];
-  /** "keyboard" hides the key row while the soft keyboard is closed. */
-  mobileKeyBar: "always" | "keyboard";
   showArrowJoystick: boolean;
   /** Scroll control beside a full-screen mouse app, which has no scrollbar of its own. */
   showForwardScrollbar: boolean;
@@ -63,7 +61,6 @@ function getDefaults(): WebSettings {
     collapsedDiffDirs: [],
     sidebarCompact: false,
     mobileToolbarKeys: [...DEFAULT_TOOLBAR_KEYS],
-    mobileKeyBar: "always",
     showArrowJoystick: true,
     showForwardScrollbar: false,
   };
@@ -88,7 +85,6 @@ function normalizeSnapshot(settings: WebSettings): WebSettings {
     fileEditing: normalizeBool(settings.fileEditing, defaults.fileEditing),
     sidebarCompact: normalizeBool(settings.sidebarCompact, defaults.sidebarCompact),
     mobileToolbarKeys: normalizeToolbarKeys(settings.mobileToolbarKeys),
-    mobileKeyBar: settings.mobileKeyBar === "keyboard" ? "keyboard" : defaults.mobileKeyBar,
     showArrowJoystick: normalizeBool(settings.showArrowJoystick, defaults.showArrowJoystick),
     showForwardScrollbar: normalizeBool(settings.showForwardScrollbar, defaults.showForwardScrollbar),
     markdownPreview:

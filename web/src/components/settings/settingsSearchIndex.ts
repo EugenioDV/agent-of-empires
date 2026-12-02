@@ -1,4 +1,5 @@
 import { PANEL_SETTING_FIELDS } from "../../lib/panelDefaults";
+import { TERMINAL_SETTING_FIELDS } from "../../lib/mobileKeyBar";
 import type { SettingsFieldDescriptor } from "../../lib/types";
 import type { TabId } from "../SettingsView";
 import { groupSidebar, type SidebarItem } from "./settingsSidebar";
@@ -23,6 +24,7 @@ export const SECTION_TO_TAB: Record<string, TabId> = {
 /** The tab that renders a field: its section's, unless the field is shown on another tab. */
 export function tabOf(d: Pick<SettingsFieldDescriptor, "section" | "field">): TabId | undefined {
   if (d.section === "web" && (PANEL_SETTING_FIELDS as readonly string[]).includes(d.field)) return "panels";
+  if (d.section === "web" && (TERMINAL_SETTING_FIELDS as readonly string[]).includes(d.field)) return "terminal";
   return SECTION_TO_TAB[d.section];
 }
 
