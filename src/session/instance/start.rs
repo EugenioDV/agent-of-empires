@@ -1361,6 +1361,7 @@ mod tests {
             only_pane_id, pane_field, tmux_available, TmuxTestSession,
         };
         if !tmux_available() {
+            crate::test_require::skip_or_fail("tmux not available");
             return;
         }
         let root = tempfile::tempdir().unwrap();
@@ -1527,6 +1528,7 @@ mod tests {
             return;
         };
         if which::which("tmux").is_err() {
+            crate::test_require::skip_or_fail("tmux not available");
             return;
         }
         use crate::session::instance::test_helpers::{seed_disk_for_sidecar_test, tool_instance};
