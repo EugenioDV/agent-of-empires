@@ -1525,6 +1525,7 @@ mod tests {
             return;
         }
         let Ok(python) = which::which("python3") else {
+            crate::test_require::skip_or_fail("python3 not available");
             return;
         };
         if which::which("tmux").is_err() {
