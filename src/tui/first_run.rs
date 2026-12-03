@@ -112,7 +112,11 @@ pub(crate) async fn hand_off_to_browser(profile: &str, handoff: BrowserHandoff) 
             if !profile.is_empty() {
                 command.args(["--profile", profile]);
             }
-            command.args(["serve", "--daemon"]).status()
+            // The welcome already asked about hooks; no second prompt from serve.
+            command
+                .args(["serve", "--daemon"])
+                .stdin(std::process::Stdio::null())
+                .status()
         });
         match started {
             Ok(status) if status.success() => {}
