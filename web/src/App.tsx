@@ -2042,7 +2042,7 @@ function AppContent({
   }, [caps.readOnly]);
 
   const handleCloneFromUrl = useCallback(() => {
-    setWizardPrefill({ initialTab: "clone" });
+    setWizardPrefill({ initialTab: "browse" });
     setShowSessionWizard(true);
   }, []);
 

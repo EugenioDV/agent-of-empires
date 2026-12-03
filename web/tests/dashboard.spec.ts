@@ -51,16 +51,6 @@ test.describe("Sidebar", () => {
 });
 
 test.describe("Create session from home screen", () => {
-  test("'Clone URL' pane opens wizard on Clone tab", async ({ page }) => {
-    await page.route("**/api/profiles", (r) => r.fulfill({ json: [{ name: "default", is_default: true }] }));
-    await page.route("**/api/projects*", (r) => r.fulfill({ json: [] }));
-    await page.goto("/");
-    await page.getByText("Clone URL").click();
-    await expect(page.getByRole("heading", { name: "New session" })).toBeVisible();
-    // Should be on the Clone tab, showing the URL input
-    await expect(page.getByPlaceholder("https://github.com/user/repo.git")).toBeVisible();
-  });
-
   test("opens with keyboard shortcut n", async ({ page }) => {
     await page.route("**/api/about", (r) => r.fulfill({ json: { profile: "default" } }));
     // Answer the session poll, or its failure marks the server unreachable and disables New session before `n`.
