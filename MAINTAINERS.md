@@ -44,7 +44,8 @@ and the merge queue rejects it without that approval.
 Resolving a thread fires no event, so after resolving the last one, run the
 `Self-merge guard rerun` workflow by hand on `main` (other branches skip it):
 it re-checks every open labeled PR. Editing the PR or submitting a review also
-refreshes the check.
+refreshes the check. A refresh re-runs the head's guard job; if the head has
+none, or GitHub will no longer re-run it, edit the PR or push to start one.
 
 The rulesets are versioned in [`.github/rulesets/`](.github/rulesets/).
 Required checks live in `main-ci-and-queue.json` because @Seluj78 bypasses
