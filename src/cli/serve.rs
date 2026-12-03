@@ -3150,7 +3150,7 @@ async fn print_status() -> Result<()> {
 
 fn print_local_status() -> Result<()> {
     let Some(pid) = daemon_pid() else {
-        bail!("Daemon: not running\nStart one with: aoe serve --daemon");
+        bail!("Daemon: not running\nStart one with: aoe serve");
     };
 
     let mode = read_serve_mode_label().unwrap_or("unknown");
