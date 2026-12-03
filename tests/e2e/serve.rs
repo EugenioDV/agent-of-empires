@@ -4407,6 +4407,7 @@ fn remote_serve_with_a_wedged_tailscale_says_to_skip_tailscale_not_to_install_cl
 
     let mut child = h.spawn_cli(&[
         "serve",
+        "--foreground",
         "--remote",
         "--passphrase",
         "wedged-tailscale-check",

@@ -1857,14 +1857,15 @@ Start the aoe daemon: REST/WebSocket API, plus the web dashboard in builds that 
   Possible values: `443`, `8443`, `10000`
 
 * `--tailnet` — Serve HTTPS at `https://<machine>.<tailnet>.ts.net`, reachable only from inside your tailnet, with `tailscale serve` (not Funnel). Binds loopback and removes the route on stop. Refuses to start when port 443 already has any Tailscale Serve or Funnel config
-* `--daemon` — Run as a background daemon (detach from terminal)
+* `--daemon` — Deprecated: the Daemon starts in the background by default
+* `--foreground` — Stay attached to this terminal instead of starting the Daemon in the background. Use it under systemd, launchd or a container
 * `--stop` — Stop a running daemon
 * `--status` — Print the local daemon's PID, mode, URLs, and log path. With `AOE_DAEMON_URL` set, report the remote daemon's reachability and token state instead. Exits non-zero when no daemon is running. Useful for shell scripts that want to know whether a daemon is up without parsing `ps`.
 
-   `--status` is read-only and incompatible with every flag that would change daemon state (`--stop`, `--daemon`, `--remote`, `--tailnet`) or the bind config of a fresh daemon (`--no-auth`, `--auth`, `--behind-proxy`, `--read-only`, `--passphrase`, `--passphrase-stdin`, `--port`, `--tunnel-name`, `--no-tailscale`, `--tunnel-url`, `--funnel-port`, `--open`, `--allowed-host`, `--allowed-origin`). Clap reports the misuse instead of silently ignoring the extras.
+   `--status` is read-only and incompatible with every flag that would change daemon state (`--stop`, `--daemon`, `--foreground`, `--remote`, `--tailnet`) or the bind config of a fresh daemon (`--no-auth`, `--auth`, `--behind-proxy`, `--read-only`, `--passphrase`, `--passphrase-stdin`, `--port`, `--tunnel-name`, `--no-tailscale`, `--tunnel-url`, `--funnel-port`, `--open`, `--allowed-host`, `--allowed-origin`). Clap reports the misuse instead of silently ignoring the extras.
 * `--passphrase <PASSPHRASE>` — Require a passphrase for login (second-factor auth). Can also be set via AOE_SERVE_PASSPHRASE environment variable
 * `--passphrase-stdin` — Read the passphrase from one line of piped stdin; a terminal is refused. Recommended over --passphrase, which is visible in shell history and process listings
-* `--open` — Open the dashboard URL in the default browser during Daemon startup. Ignored in a build with no dashboard bundle, under --daemon or --remote, and whenever no browser the user could see is reachable: over SSH without a forwarded display, or on Linux/BSD with no display server. `BROWSER` overrides the check on platforms whose launcher reads it, which excludes macOS
+* `--open` — Open the dashboard URL in the default browser during Daemon startup. Ignored in a build with no dashboard bundle, under --remote, and whenever no browser the user could see is reachable: over SSH without a forwarded display, or on Linux/BSD with no display server. `BROWSER` overrides the check on platforms whose launcher reads it, which excludes macOS
 * `--restart` — Restart the running managed daemon with its recorded policy. Missing credentials are rejected before stopping it
 * `--rollback` — Restore the retained managed launch, including a core replaced by the dashboard
 
@@ -1878,7 +1879,7 @@ Control the background aoe daemon; each verb is the matching `aoe serve` flag (`
 
 ###### **Subcommands:**
 
-* `start` — Start the daemon in the background (`aoe serve --daemon`)
+* `start` — Start the daemon in the background (`aoe serve`)
 * `stop` — Stop the running daemon (`aoe serve --stop`)
 * `status` — Print the daemon's PID, mode, URLs and log path, or remote reachability with `AOE_DAEMON_URL` (`aoe serve --status`)
 * `restart` — Restart the daemon with its persisted launch config (`aoe serve --restart`)
@@ -1887,7 +1888,7 @@ Control the background aoe daemon; each verb is the matching `aoe serve` flag (`
 
 ## `aoe daemon start`
 
-Start the daemon in the background (`aoe serve --daemon`)
+Start the daemon in the background (`aoe serve`)
 
 **Usage:** `aoe daemon start`
 

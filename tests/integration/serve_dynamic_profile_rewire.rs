@@ -460,6 +460,7 @@ impl ServeDaemon {
         let mut cmd = manager_command(aoe, daemon._runtime.path(), daemon.scope_slice.is_some());
         cmd.args([
             "serve",
+            "--foreground",
             "--no-auth",
             "--behind-proxy",
             "--allowed-host",

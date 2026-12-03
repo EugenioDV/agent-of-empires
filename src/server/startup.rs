@@ -1651,7 +1651,7 @@ fn serve_plugin_socket(
 }
 
 /// Launch the chosen browser URL without failing startup if it cannot open.
-pub(super) fn maybe_open_browser(url: &str) {
+pub(crate) fn maybe_open_browser(url: &str) {
     if let Err(e) = crate::util::open_url::open_url(url) {
         tracing::info!(target: "http.middleware", "--open skipped: {e}");
     }
