@@ -118,7 +118,17 @@ let browser;
 try {
   server = spawn(
     bin,
-    ["serve", "--foreground", "--no-auth", "--behind-proxy", "--allowed-host", "bench.local", "--no-autostart", "--port", String(port)],
+    [
+      "serve",
+      "--foreground",
+      "--no-auth",
+      "--behind-proxy",
+      "--allowed-host",
+      "bench.local",
+      "--no-autostart",
+      "--port",
+      String(port),
+    ],
     { env, stdio: "ignore" },
   );
   const url = `http://127.0.0.1:${port}/`;

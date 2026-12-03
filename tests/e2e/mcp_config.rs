@@ -127,7 +127,7 @@ fn cli_mcp_config_entry_connects_to_the_daemon() {
 fn cli_mcp_config_guides_when_no_daemon_or_setting_is_off() {
     let mut h = TuiTestHarness::new("mcp_config_guidance");
     let stderr = h.run_cli_err(&["mcp", "config"]);
-    assert!(stderr.contains("aoe serve --daemon"), "{stderr}");
+    assert!(stderr.contains("Start one with: aoe serve"), "{stderr}");
 
     h.stop_daemon_on_drop();
     let port = h.start_daemon();

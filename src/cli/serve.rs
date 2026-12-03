@@ -3209,30 +3209,6 @@ mod tests {
         assert!(lost.contains("aoe serve"));
         assert!(!lost.contains("Remote Access"));
 
-        #[test]
-        fn open_picks_the_loopback_url() {
-            let url = |label: Option<&str>, url: &str| ServeUrl {
-                label: label.map(str::to_string),
-                url: url.to_string(),
-            };
-            for (urls, want) in [
-                (
-                    vec![url(None, "http://127.0.0.1:8080/?token=t")],
-                    Some("http://127.0.0.1:8080/?token=t"),
-                ),
-                (
-                    vec![
-                        url(None, "http://192.168.1.2:8080/"),
-                        url(Some("localhost"), "http://localhost:8080/"),
-                    ],
-                    Some("http://localhost:8080/"),
-                ),
-                (vec![url(None, "https://box.ts.net/")], None),
-            ] {
-                assert_eq!(loopback_url(&urls).as_deref(), want);
-            }
-        }
-
         let unknown = super::funnel_status_line("tailscale", FunnelReach::Unknown).unwrap();
         assert!(unknown.starts_with("Funnel: Tailscale isn't answering"));
 
@@ -3242,6 +3218,30 @@ mod tests {
         );
         assert_eq!(super::funnel_status_line("local", FunnelReach::Lost), None);
         assert_eq!(super::funnel_status_line("tunnel", FunnelReach::Lost), None);
+    }
+
+    #[test]
+    fn open_picks_the_loopback_url() {
+        let url = |label: Option<&str>, url: &str| super::ServeUrl {
+            label: label.map(str::to_string),
+            url: url.to_string(),
+        };
+        for (urls, want) in [
+            (
+                vec![url(None, "http://127.0.0.1:8080/?token=t")],
+                Some("http://127.0.0.1:8080/?token=t"),
+            ),
+            (
+                vec![
+                    url(None, "http://192.168.1.2:8080/"),
+                    url(Some("localhost"), "http://localhost:8080/"),
+                ],
+                Some("http://localhost:8080/"),
+            ),
+            (vec![url(None, "https://box.ts.net/")], None),
+        ] {
+            assert_eq!(super::loopback_url(&urls).as_deref(), want);
+        }
     }
 
     #[test]
