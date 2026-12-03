@@ -101,7 +101,7 @@ jobs:
       - uses: $/.github/actions/kache
         with:
           manifest-key: test-${{ matrix.leg }}
-      - uses: taiki-e/install-action@v2.90.8
+      - uses: taiki-e/install-action@v2.90.10
         if: matrix.leg == 'core-rest'
         with:
           tool: cargo-nextest
@@ -436,7 +436,7 @@ jobs:
           manifest-key: test-macos
       - name: Install tmux
         run: command -v tmux >/dev/null || brew install tmux
-      - uses: taiki-e/install-action@v2.90.8
+      - uses: taiki-e/install-action@v2.90.10
         with:
           tool: cargo-nextest
       - uses: actions/setup-node@v7.1.0
